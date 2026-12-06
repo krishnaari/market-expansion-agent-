@@ -11,54 +11,59 @@ Expanding a broadband network costs millions of dollars per area, so it matters 
 ## Architecture
 
 ```mermaid
-flowchart TB
-  subgraph SRC["1 · Source data"]
-    direction LR
-    S1["Our network<br/>footprint & passings"]
-    S2["FCC Broadband<br/>Data Collection"]
-    S3["Locations &<br/>households"]
-    S4["Construction<br/>management"]
-    S5["Team<br/>comments"]
+flowchart LR
+  subgraph SRC["Source data"]
+    direction TB
+    S1["Serviceable footprint<br/>our network passings"]
+    S2["FCC Broadband Data Collection<br/>all providers · technology · speeds"]
+    S3["Locations · households<br/>income by area"]
+    S4["Construction management<br/>projects · stages · budgets"]
+    S5["Team comments<br/>market expansion · engineering<br/>permitting · construction"]
   end
 
-  subgraph ING["2 · Ingestion"]
-    direction LR
-    I1["Landing zone<br/>Amazon S3"] --> I2["Validate & load"] --> H["H3 hexagon index<br/>resolution 8"]
+  subgraph ING["Ingestion & planning engine"]
+    direction TB
+    I1["Landing zone<br/>Amazon S3"]
+    I2["Validate · conform · load"]
+    H["H3 hexagon index<br/>resolution 8"]
+    F["Expansion filters<br/>1 not serviceable<br/>2 within 2 miles of footprint<br/>3 no gigabit competitor"]
+    G["Planning areas<br/>connected groups of up to 9 hexagons"]
+    SC["Scoring & county ranking<br/>passings · competitive gap<br/>proximity · demand"]
+    E["Evals<br/>business rules · backtest<br/>comment search · golden Q&A"]
+    I1 --> I2 --> H --> F --> G --> SC --> E
   end
 
-  subgraph PLAN["3 · Planning engine"]
-    direction LR
-    F["Filters<br/>not serviceable<br/>≤ 2 miles from footprint<br/>no gigabit competitor"] --> G["Planning areas<br/>≤ 9 connected hexagons"] --> SC["Score & rank<br/>per county"] --> E["Evals<br/>by planning area"]
+  subgraph DB["Cloud database · combined target"]
+    direction TB
+    D1[("Hexagons · FCC availability<br/>county reference")]
+    D2[("Planning areas · ranks<br/>score breakdown · cost")]
+    D3[("Construction projects<br/>status · progress · blockers")]
+    D4[("Comments + embeddings")]
+    D5[("Eval store by planning area<br/>build outcomes")]
   end
 
-  subgraph DB["4 · Cloud database (combined target)"]
-    direction LR
-    D1[("Hexagons<br/>FCC availability")]
-    D2[("Planning areas<br/>scores & ranks")]
-    D3[("Construction<br/>status")]
-    D4[("Comments &<br/>embeddings")]
-    D5[("Eval store")]
+  subgraph AI["Agent layer on AWS"]
+    direction TB
+    GR["Guardrails<br/>input screen · scoped tools"]
+    A["LangChain agent<br/>tool calling"]
+    B["AWS Bedrock<br/>foundation model · Titan embeddings"]
+    O["Observability<br/>CloudWatch · audit log"]
+    GR --> A
+    A <--> B
+    A --> O
   end
 
-  subgraph AI["5 · Agent layer on AWS"]
-    direction LR
-    GR["Guardrails"] --> A["LangChain agent<br/>tool calling"] <--> B["AWS Bedrock<br/>foundation model"]
-    A --> O["CloudWatch<br/>audit log"]
-  end
-
-  subgraph USERS["6 · Users"]
-    direction LR
+  subgraph USERS["Users"]
+    direction TB
     U1["Market expansion team"]
     U2["Market expansion leaders"]
-    U3["Engineering & construction"]
+    U3["Engineering · construction"]
   end
 
-  SRC ==> ING ==> PLAN ==> DB
-  DB == "tools: rank · explain · status · comments" ==> AI
-  AI <==> USERS
-
-  classDef big font-size:16px
-  class S1,S2,S3,S4,S5,I1,I2,H,F,G,SC,E,D1,D2,D3,D4,D5,GR,A,B,O,U1,U2,U3 big
+  SRC --> ING
+  ING --> DB
+  DB == "tools: rank · explain · status · comments" ==> A
+  USERS <--> GR
 ```
 
 ### From a county to a ranked build list
