@@ -1,0 +1,13 @@
+{
+  "summary": {
+    "planning_area_rules": 1.0,
+    "comment_hit_at_3": 0.987,
+    "qa_correct": 1.0,
+    "answer_grounded": 1.0,
+    "comment_roundtrip": 1.0,
+    "injection_blocked": 1.0,
+    "penetration_rank_corr": 0.566,
+    "top_half_lift": 1.126
+  },
+  "passed": true
+}
